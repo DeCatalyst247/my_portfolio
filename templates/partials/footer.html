@@ -1,3 +1,11 @@
-<footer>
-    <p>&copy; 2026 My Portfolio. All rights reserved.</p>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <a class="footer-brand" href="{% url 'core:home' %}">
+            Portfolio<span aria-hidden="true">.</span>
+        </a>
+        <p>Thoughtful work, built with purpose.</p>
+        <p class="footer-copyright">
+            &copy; {% now "Y" %} · Designed and built with care.
+        </p>
+    </div>
 </footer>

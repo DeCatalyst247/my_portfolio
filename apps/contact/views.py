@@ -13,7 +13,7 @@ def contact_view(request):
 
             messages.success(
                 request,
-                "Your message has been sent successfully. Thank you!",
+                "Thanks for reaching out. Your message has been received.",
             )
 
             return redirect("contact:contact")

@@ -8,84 +8,78 @@
     {% endif %}
 {% endblock %}
 
+{% block meta_description %}
+    {% if profile %}{{ profile.short_bio|striptags|truncatechars:155 }}{% else %}A portfolio showcasing selected projects, experience, skills, and ways to get in touch.{% endif %}
+{% endblock %}
+
+{% block og_title %}
+    {% if profile %}{{ profile.name }} | {{ profile.professional_title }}{% else %}My Portfolio{% endif %}
+{% endblock %}
+
+{% block og_description %}
+    {% if profile %}{{ profile.short_bio|striptags|truncatechars:200 }}{% else %}A portfolio showcasing selected projects, experience, skills, and ways to get in touch.{% endif %}
+{% endblock %}
+
 {% block content %}
 
-<!-- HERO SECTION -->
 <section class="hero" id="home">
-
     <div class="hero-content">
-
         {% if profile %}
-
-            <p class="hero-greeting">HELLO, I'M</p>
-
-            <h1>{{ profile.name }}</h1>
-
-            <h2>{{ profile.professional_title }}</h2>
-
-            <p class="hero-description">
-                {{ profile.short_bio }}
-            </p>
+            <p class="hero-greeting"><span class="availability-dot"></span> Hello, I’m</p>
+            <h1>{{ profile.name }}<span class="hero-period" aria-hidden="true">.</span></h1>
+            <p class="hero-title">{{ profile.professional_title }}</p>
+            <p class="hero-description">{{ profile.hero_description|default:profile.short_bio }}</p>
 
             {% if profile.available_for_work %}
-                <p class="availability">
-                    <span class="availability-dot"></span>
-                    Available for opportunities
-                </p>
+                <p class="availability">Available for opportunities</p>
             {% endif %}
 
             <div class="hero-actions">
-                <a class="btn btn-primary"
-                   href="{% url 'projects:list' %}">
-                    Explore My Projects
+                <a class="button button-primary" href="{% url 'projects:list' %}">
+                    Explore my work <span aria-hidden="true">↗</span>
                 </a>
-
-                <a class="btn btn-secondary"
-                   href="{% url 'contact:contact' %}">
-                    Contact Me
+                <a class="button button-secondary" href="{% url 'contact:contact' %}">
+                    Let’s talk
                 </a>
+                {% if profile.cv %}
+                    <a class="resume-link" href="{{ profile.cv.url }}" target="_blank" rel="noopener noreferrer">
+                        View résumé <span aria-hidden="true">↗</span>
+                    </a>
+                {% endif %}
             </div>
 
-            <div class="social-links">
-
+            <div class="social-links" aria-label="Social profiles">
                 {% if profile.github_url %}
-                    <a href="{{ profile.github_url }}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        GitHub ↗
+                    <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">
+                        GitHub <span aria-hidden="true">↗</span>
                     </a>
                 {% endif %}
-
                 {% if profile.linkedin_url %}
-                    <a href="{{ profile.linkedin_url }}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        LinkedIn ↗
+                    <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">
+                        LinkedIn <span aria-hidden="true">↗</span>
                     </a>
                 {% endif %}
-
                 {% if profile.twitter_url %}
-                    <a href="{{ profile.twitter_url }}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        X / Twitter ↗
+                    <a href="{{ profile.twitter_url }}" target="_blank" rel="noopener noreferrer">
+                        X / Twitter <span aria-hidden="true">↗</span>
                     </a>
                 {% endif %}
-
             </div>
-
+            {% if profile.location or profile.email %}
+                <p class="hero-contact">
+                    {% if profile.location %}<span>{{ profile.location }}</span>{% endif %}
+                    {% if profile.location and profile.email %}<span aria-hidden="true">·</span>{% endif %}
+                    {% if profile.email %}<a href="mailto:{{ profile.email }}">{{ profile.email }}</a>{% endif %}
+                </p>
+            {% endif %}
         {% else %}
-
             <p class="hero-greeting">WELCOME</p>
-
             <h1>Welcome to My Portfolio</h1>
-
             <p class="hero-description">
                 My portfolio is being prepared. Please check back soon.
             </p>
-
+            <a class="button button-primary" href="{% url 'contact:contact' %}">Get in touch</a>
         {% endif %}
-
     </div>
 
     {% if profile and profile.profile_image %}
@@ -94,33 +88,30 @@
                 class="hero-image"
                 src="{{ profile.profile_image.url }}"
                 alt="Portrait of {{ profile.name }}"
+                fetchpriority="high"
             >
+            {% if profile.available_for_work %}
+                <span class="hero-image-caption"><span class="availability-dot"></span> Open to what’s next</span>
+            {% endif %}
         </div>
     {% endif %}
-
 </section>
 
 
-<!-- ABOUT SECTION -->
 {% if profile and profile.about %}
 <section class="about-section section" id="about">
-
     <div class="section-heading">
         <p class="section-eyebrow">GET TO KNOW ME</p>
         <h2>About Me</h2>
     </div>
-
     <div class="about-content">
         <p>{{ profile.about|linebreaksbr }}</p>
     </div>
-
 </section>
 {% endif %}
 
 
-<!-- FEATURED PROJECTS -->
 <section class="featured-projects section" id="projects">
-
     <div class="section-heading">
         <p class="section-eyebrow">WHAT I'VE BUILT</p>
         <h2>Featured Projects</h2>
@@ -132,64 +123,40 @@
 
     {% if featured_projects %}
         <div class="projects-grid">
-
             {% for project in featured_projects %}
                 <article class="project-card">
-
                     {% if project.image %}
-                        <a href="{% url 'projects:detail' project.slug %}">
+                        <a class="card-image-link" href="{% url 'projects:detail' project.slug %}">
                             <img
                                 class="card-image"
                                 src="{{ project.image.url }}"
                                 alt="{{ project.title }}"
                                 loading="lazy"
+                                decoding="async"
                             >
                         </a>
                     {% endif %}
-
                     <div class="card-content">
-                        <h3>
-                            <a href="{% url 'projects:detail' project.slug %}">
-                                {{ project.title }}
-                            </a>
-                        </h3>
-
+                        <p class="card-kicker">SELECTED PROJECT</p>
+                        <h3><a href="{% url 'projects:detail' project.slug %}">{{ project.title }}</a></h3>
                         <p>{{ project.short_description }}</p>
-
-                        <p class="technology-list">
-                            <strong>Technologies:</strong>
-                            {{ project.technologies }}
-                        </p>
-
-                        <a class="text-link"
-                           href="{% url 'projects:detail' project.slug %}">
-                            View Project →
+                        <p class="technology-list"><strong>Built with</strong> {{ project.technologies }}</p>
+                        <a class="text-link" href="{% url 'projects:detail' project.slug %}">
+                            Explore project <span aria-hidden="true">↗</span>
                         </a>
-
                     </div>
-
                 </article>
             {% endfor %}
-
         </div>
-
         <div class="section-action">
-            <a class="btn btn-secondary"
-               href="{% url 'projects:list' %}">
-                View All Projects
-            </a>
+            <a class="text-link" href="{% url 'projects:list' %}">View all projects <span aria-hidden="true">↗</span></a>
         </div>
-
     {% else %}
-        <p class="empty-state">
-            Featured projects will appear here once added in Admin.
-        </p>
+        <p class="empty-state">Featured projects will appear here once added in Admin.</p>
     {% endif %}
-
 </section>
 
 
-<!-- EXPERIENCE SECTION -->
 <section class="experience-preview section" id="experience">
 
     <div class="section-heading">
@@ -251,7 +218,6 @@
 </section>
 
 
-<!-- EDUCATION SECTION -->
 <section class="education-preview section" id="education">
 
     <div class="section-heading">
@@ -317,7 +283,6 @@
 </section>
 
 
-<!-- SKILLS SECTION -->
 <section class="skills-preview section" id="skills">
 
     <div class="section-heading">
@@ -374,7 +339,6 @@
 </section>
 
 
-<!-- CERTIFICATIONS SECTION -->
 <section class="certifications-preview section" id="certifications">
 
     <div class="section-heading">
@@ -437,7 +401,6 @@
 </section>
 
 
-<!-- LATEST ARTICLES -->
 <section class="blog-preview section" id="blog">
 
     <div class="section-heading">
@@ -460,6 +423,7 @@
                                 src="{{ post.cover_image.url }}"
                                 alt="{{ post.title }}"
                                 loading="lazy"
+                                decoding="async"
                             >
                         </a>
                     {% endif %}
@@ -506,23 +470,11 @@
 </section>
 
 
-<!-- CONTACT CALL TO ACTION -->
 <section class="contact-cta section">
-
     <p class="section-eyebrow">HAVE A PROJECT IN MIND?</p>
-
-    <h2>Let's Build Something Meaningful</h2>
-
-    <p>
-        Have an opportunity, a technical idea, or a project to discuss?
-        I'd be glad to hear from you.
-    </p>
-
-    <a class="btn btn-primary"
-       href="{% url 'contact:contact' %}">
-        Get in Touch →
-    </a>
-
+    <h2>Let’s build something meaningful.</h2>
+    <p>Have an opportunity, a technical idea, or a project to discuss? I’d be glad to hear from you.</p>
+    <a class="button button-primary" href="{% url 'contact:contact' %}">Start a conversation <span aria-hidden="true">↗</span></a>
 </section>
 
 {% endblock %}

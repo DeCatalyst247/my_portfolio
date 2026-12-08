@@ -4,20 +4,28 @@
 
 {% block content %}
 <section>
-    <h1>Technical Blog</h1>
-    <p>Notes, lessons, and insights from my engineering and software journey.</p>
+    <header class="section-heading page-heading">
+        <p class="section-eyebrow">NOTES & IDEAS</p>
+        <h1>Writing</h1>
+        <p>Lessons, ideas, and useful notes from my engineering and software journey.</p>
+    </header>
 
     {% if posts %}
         <div class="blog-grid">
             {% for post in posts %}
                 <article class="blog-card">
                     {% if post.cover_image %}
-                        <img
-                            src="{{ post.cover_image.url }}"
-                            alt="{{ post.title }}"
-                        >
+                        <a class="card-image-link" href="{% url 'blog:detail' post.slug %}">
+                            <img
+                                src="{{ post.cover_image.url }}"
+                                alt="{{ post.title }}"
+                                loading="lazy"
+                                decoding="async"
+                            >
+                        </a>
                     {% endif %}
 
+                    <p class="item-date">{{ post.published_at|date:"M d, Y" }}</p>
                     <h2>
                         <a href="{% url 'blog:detail' post.slug %}">
                             {{ post.title }}
@@ -26,18 +34,12 @@
 
                     <p>{{ post.excerpt }}</p>
 
-                    <p>
-                        {{ post.published_at|date:"M d, Y" }}
-                    </p>
-
-                    <a href="{% url 'blog:detail' post.slug %}">
-                        Read Article
-                    </a>
+                    <a class="text-link" href="{% url 'blog:detail' post.slug %}">Read article <span aria-hidden="true">↗</span></a>
                 </article>
             {% endfor %}
         </div>
     {% else %}
-        <p>No articles have been published yet. Check back soon.</p>
+        <p class="empty-state">No articles have been published yet. Check back soon.</p>
     {% endif %}
 </section>
 {% endblock %}

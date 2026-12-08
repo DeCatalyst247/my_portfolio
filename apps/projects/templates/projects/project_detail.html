@@ -4,34 +4,31 @@
     {{ project.title }} | {{ block.super }}
 {% endblock %}
 
+{% block meta_description %}{{ project.short_description|striptags|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ project.title }} | My Portfolio{% endblock %}
+{% block og_description %}{{ project.short_description|striptags|truncatechars:200 }}{% endblock %}
 
 {% block content %}
 
-<article>
+<article class="project-detail">
 
     {% if project.image %}
         <img
             src="{{ project.image.url }}"
             alt="{{ project.title }}"
+            fetchpriority="high"
         >
     {% endif %}
 
-    <h1>
-        {{ project.title }}
-    </h1>
+    <p class="section-eyebrow">PROJECT</p>
+    <h1>{{ project.title }}</h1>
+    <p class="detail-summary">{{ project.short_description }}</p>
 
-    <p>
-        {{ project.short_description }}
-    </p>
-
-    <div>
+    <div class="project-description">
         {{ project.description|linebreaks }}
     </div>
 
-    <p>
-        <strong>Technologies:</strong>
-        {{ project.technologies }}
-    </p>
+    <p class="technology-list"><strong>Built with</strong> {{ project.technologies }}</p>
 
     {% if project.github_url %}
         <a
@@ -53,11 +50,7 @@
         </a>
     {% endif %}
 
-    <br>
-
-    <a href="{% url 'projects:list' %}">
-        ← Back to Projects
-    </a>
+    <a href="{% url 'projects:list' %}">← Back to projects</a>
 
 </article>
 

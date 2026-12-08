@@ -1,17 +1,21 @@
 {% extends "base.html" %}
 
 {% block title %}{{ post.title }} | {{ block.super }}{% endblock %}
+{% block meta_description %}{{ post.excerpt|striptags|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ post.title }} | My Portfolio{% endblock %}
+{% block og_description %}{{ post.excerpt|striptags|truncatechars:200 }}{% endblock %}
 
 {% block content %}
 <article class="blog-detail">
+    <p class="section-eyebrow">FROM THE JOURNAL</p>
     <h1>{{ post.title }}</h1>
 
-    <p>{{ post.published_at|date:"F d, Y" }}</p>
+    <p class="item-date">{{ post.published_at|date:"F d, Y" }}</p>
 
-    <p>{{ post.excerpt }}</p>
+    <p class="detail-summary">{{ post.excerpt }}</p>
 
     {% if post.cover_image %}
-        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}">
+        <img src="{{ post.cover_image.url }}" alt="{{ post.title }}" fetchpriority="high">
     {% endif %}
 
     <div class="article-content">
